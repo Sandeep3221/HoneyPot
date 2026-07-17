@@ -6,6 +6,7 @@ import { socket } from '@/lib/socket';
 import { formatDistanceToNow, format } from 'date-fns';
 import { Activity, Radio, Globe, Monitor } from 'lucide-react';
 import AuthGuard from '@/components/AuthGuard';
+import { useAuth } from '@/lib/auth';
 
 // Individual event row — purpose-built for the live feed context.
 // Prioritises IP, route, and timestamp with secondary metadata grouped below.
@@ -65,10 +66,13 @@ function EventRow({ attack }) {
 
 function LiveFeedContent() {
   const [attacks, setAttacks] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [pageLoading, setPageLoading] = useState(true);
   const [socketStatus, setSocketStatus] = useState('connecting');
+  const { admin, loading } = useAuth();
 
   useEffect(() => {
+    if (loading || !admin) return;
+
     const fetchRecent = async () => {
       try {
         const data = await getRecentAttacks();
@@ -76,7 +80,7 @@ function LiveFeedContent() {
       } catch (error) {
         console.error('Failed to load recent attacks:', error);
       } finally {
-        setLoading(false);
+        setPageLoading(false);
       }
     };
 
@@ -96,7 +100,7 @@ function LiveFeedContent() {
       socket.off('new_attack');
       socket.disconnect();
     };
-  }, []);
+  }, [loading, admin]);
 
   // Derived stats from the loaded data — avoids extra API calls
   const eventCount = attacks.length;
@@ -113,7 +117,7 @@ function LiveFeedContent() {
   }[socketStatus];
 
   // Loading state
-  if (loading) {
+  if (pageLoading || loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
         <Activity className="w-10 h-10 text-green-600/40 animate-blink" />

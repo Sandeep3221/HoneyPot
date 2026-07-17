@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { getStats, getRecentAttacks } from '@/lib/api';
 import AuthGuard from '@/components/AuthGuard';
+import { useAuth } from '@/lib/auth';
 import StatsCard from '@/components/StatsCard';
 import ChartSection from '@/components/ChartSection';
 import AttackCard from '@/components/AttackCard';
@@ -28,9 +29,12 @@ function ChartTooltip({ active, payload, label }) {
 function HomeContent() {
   const [stats, setStats] = useState(null);
   const [recentAttacks, setRecentAttacks] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [pageLoading, setPageLoading] = useState(true);
+  const { admin, loading } = useAuth();
 
   useEffect(() => {
+    if (loading || !admin) return;
+
     let interval;
 
     const fetchData = async () => {
@@ -44,7 +48,7 @@ function HomeContent() {
       } catch (error) {
         console.error('Failed to load dashboard data:', error);
       } finally {
-        setLoading(false);
+        setPageLoading(false);
       }
     };
 
@@ -52,9 +56,9 @@ function HomeContent() {
     interval = setInterval(fetchData, 30000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [loading, admin]);
 
-  if (loading) {
+  if (pageLoading || loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
         <ShieldAlert className="w-10 h-10 text-green-600/40 animate-blink" />
