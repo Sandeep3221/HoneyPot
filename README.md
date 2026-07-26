@@ -8,6 +8,8 @@ HoneyPot is a full-stack cybersecurity monitoring application designed to trap, 
 
 ---
 
+Live Backend URL = https://honeypot-j4nd.onrender.com
+
 ## ✨ Features
 
 - **Fake Endpoints (Traps):** Simulates vulnerable routes commonly scanned by automated bots and hackers.
