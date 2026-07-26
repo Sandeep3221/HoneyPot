@@ -41,4 +41,5 @@ const attackSchema = new mongoose.Schema({
 
 const Attack = mongoose.model('Attack', attackSchema);
 
+
 export default Attack;
